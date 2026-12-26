@@ -27,6 +27,7 @@
 
       timeRemaining = Math.max(0, timeRemaining - dt);
       if (timeRemaining <= 0) {
+        if (window.ScoreSystem) window.ScoreSystem.recordFailure();
         feedback = {
           correct: false,
           text: "TIME'S UP — Room 13 shifts around you.",
@@ -39,12 +40,21 @@
       if (choice) {
         const actual = window.RoomEnvironment.getRoomType();
         const correct = choice === actual;
-        feedback = {
-          correct,
-          text: correct
-            ? "CORRECT — You saw through the illusion."
-            : "WRONG — Room 13 deceives your eyes.",
-        };
+        if (correct) {
+          const earned = window.ScoreSystem
+            ? window.ScoreSystem.recordSuccess(timeRemaining)
+            : 100;
+          feedback = {
+            correct: true,
+            text: `CORRECT (+${earned} pts) — You saw through the illusion.`,
+          };
+        } else {
+          if (window.ScoreSystem) window.ScoreSystem.recordFailure();
+          feedback = {
+            correct: false,
+            text: "WRONG — Room 13 deceives your eyes.",
+          };
+        }
         feedbackTimer = 2.4;
       }
     },
