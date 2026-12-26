@@ -3,6 +3,7 @@
 
   const keys = new Set();
   let interactPressed = false;
+  let comparePressed = false;
 
   const MOVE_KEYS = new Set([
     "KeyW",
@@ -16,6 +17,7 @@
   ]);
 
   const INTERACT_KEYS = new Set(["KeyE", "Space", "Enter"]);
+  const COMPARE_KEYS = new Set(["Tab", "KeyQ"]);
 
   window.addEventListener("keydown", (event) => {
     if (MOVE_KEYS.has(event.code)) {
@@ -24,6 +26,9 @@
     } else if (INTERACT_KEYS.has(event.code) && !event.repeat) {
       event.preventDefault();
       interactPressed = true;
+    } else if (COMPARE_KEYS.has(event.code) && !event.repeat) {
+      event.preventDefault();
+      comparePressed = true;
     }
   });
 
@@ -34,12 +39,21 @@
   window.addEventListener("blur", () => {
     keys.clear();
     interactPressed = false;
+    comparePressed = false;
   });
 
   window.Input = {
     consumeInteract() {
       if (interactPressed) {
         interactPressed = false;
+        return true;
+      }
+      return false;
+    },
+
+    consumeCompare() {
+      if (comparePressed) {
+        comparePressed = false;
         return true;
       }
       return false;
