@@ -233,7 +233,10 @@
 
     // Crooked wooden chair near desk (shifted & tilted oppositely in fake room)
     ctx.save();
-    if (roomType === "fake") {
+    const chairAnomaly =
+      roomType === "fake" &&
+      (!window.ClueSystem || window.ClueSystem.isClueActive("furniture_placement"));
+    if (chairAnomaly) {
       ctx.translate(575, 344);
       ctx.rotate(0.16);
     } else {
@@ -248,10 +251,14 @@
   }
 
   function drawDecorations(ctx) {
+    const wallAnomaly =
+      roomType === "fake" &&
+      (!window.ClueSystem || window.ClueSystem.isClueActive("distorted_wall"));
+
     // Crooked framed painting on back wall (tilted oppositely in fake room)
     ctx.save();
     ctx.translate(345, 205);
-    ctx.rotate(roomType === "fake" ? 0.12 : -0.09);
+    ctx.rotate(wallAnomaly ? 0.12 : -0.09);
     ctx.fillStyle = "#1d1612";
     ctx.fillRect(-28, -22, 56, 44);
     ctx.fillStyle = "#0e0f12";
@@ -292,6 +299,24 @@
       ctx.stroke();
     }
 
+    // Small cracked wall mirror above desk (unusual reflection in fake room)
+    ctx.save();
+    ctx.fillStyle = "#191c22";
+    ctx.fillRect(700, 212, 36, 46);
+    ctx.strokeStyle = "#3a3530";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(700, 212, 36, 46);
+    const reflectionAnomaly =
+      roomType === "fake" &&
+      (!window.ClueSystem || window.ClueSystem.isClueActive("unusual_reflection"));
+    if (reflectionAnomaly) {
+      ctx.fillStyle = "rgba(130, 30, 35, 0.42)";
+      ctx.beginPath();
+      ctx.arc(718, 232, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
     // Scattered papers on floor (second sheet missing in fake room)
     ctx.fillStyle = "#6e685d";
     ctx.save();
@@ -300,7 +325,10 @@
     ctx.fillRect(-10, -7, 20, 14);
     ctx.restore();
 
-    if (roomType === "real") {
+    const paperAnomaly =
+      roomType === "fake" &&
+      (!window.ClueSystem || window.ClueSystem.isClueActive("moving_paper"));
+    if (!paperAnomaly) {
       ctx.save();
       ctx.translate(495, 435);
       ctx.rotate(-0.35);
@@ -329,7 +357,10 @@
 
     // Flickering light cone (sickly cold tint in fake room)
     const coneGrad = ctx.createRadialGradient(bulbX, bulbY + 10, 10, bulbX, 290, 340);
-    if (roomType === "fake") {
+    const lightAnomaly =
+      roomType === "fake" &&
+      (!window.ClueSystem || window.ClueSystem.isClueActive("flickering_light"));
+    if (lightAnomaly) {
       coneGrad.addColorStop(0, `rgba(175, 205, 165, ${0.16 * flickerAlpha})`);
       coneGrad.addColorStop(0.55, `rgba(95, 120, 95, ${0.06 * flickerAlpha})`);
     } else {

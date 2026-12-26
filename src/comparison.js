@@ -1,15 +1,6 @@
 (function () {
   "use strict";
 
-  // Subtle observation hotspots (visual clues without revealing which room is real)
-  const CLUE_SPOTS = [
-    { x: 345, y: 205 }, // Crooked painting
-    { x: 576, y: 220 }, // Wall etchings
-    { x: 590, y: 342 }, // Crooked chair
-    { x: 480, y: 365 }, // Door 13 threshold
-    { x: 495, y: 435 }, // Second floor paper
-  ];
-
   let viewingAlternate = false;
 
   window.RoomComparison = {
@@ -25,10 +16,11 @@
     },
 
     render(ctx, width, height, elapsed) {
-      // Subtle pulsing observation glints on suspicious details
+      // Subtle pulsing observation glints on active cycle clues
       const pulse = 0.25 + Math.sin(elapsed * 2.6) * 0.15;
+      const clueSpots = window.ClueSystem ? window.ClueSystem.getActiveClues() : [];
       ctx.save();
-      for (const spot of CLUE_SPOTS) {
+      for (const spot of clueSpots) {
         ctx.strokeStyle = `rgba(190, 175, 145, ${pulse})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
