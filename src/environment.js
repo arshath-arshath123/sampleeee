@@ -6,6 +6,8 @@
   const WALL_LEFT = 140;
   const WALL_RIGHT = 820;
 
+  let roomType = "real"; // "real" | "fake"
+
   const dustMotes = Array.from({ length: 28 }, (_, i) => ({
     x: 120 + ((i * 97) % 720),
     y: 90 + ((i * 53) % 360),
@@ -144,6 +146,18 @@
       ctx.stroke();
     }
 
+    // Unusual shadow seeping from beneath Door 13 in the fake room
+    if (roomType === "fake") {
+      ctx.fillStyle = "rgba(4, 2, 5, 0.72)";
+      ctx.beginPath();
+      ctx.moveTo(doorX + 12, doorY + doorH);
+      ctx.lineTo(doorX + doorW - 12, doorY + doorH);
+      ctx.lineTo(doorX + doorW + 26, doorY + doorH + 58);
+      ctx.lineTo(doorX - 18, doorY + doorH + 58);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     // Side boarded closet door (left wall)
     ctx.fillStyle = "#181210";
     ctx.beginPath();
@@ -217,10 +231,15 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Crooked wooden chair near desk
+    // Crooked wooden chair near desk (shifted & tilted oppositely in fake room)
     ctx.save();
-    ctx.translate(600, 342);
-    ctx.rotate(-0.14);
+    if (roomType === "fake") {
+      ctx.translate(575, 344);
+      ctx.rotate(0.16);
+    } else {
+      ctx.translate(600, 342);
+      ctx.rotate(-0.14);
+    }
     ctx.fillStyle = "#211713";
     ctx.fillRect(-16, -26, 5, 48); // back post
     ctx.fillRect(-16, -2, 32, 6); // seat
@@ -229,10 +248,10 @@
   }
 
   function drawDecorations(ctx) {
-    // Crooked framed painting on back wall
+    // Crooked framed painting on back wall (tilted oppositely in fake room)
     ctx.save();
     ctx.translate(345, 205);
-    ctx.rotate(-0.09);
+    ctx.rotate(roomType === "fake" ? 0.12 : -0.09);
     ctx.fillStyle = "#1d1612";
     ctx.fillRect(-28, -22, 56, 44);
     ctx.fillStyle = "#0e0f12";
@@ -242,19 +261,21 @@
     ctx.strokeRect(-28, -22, 56, 44);
     ctx.restore();
 
-    // Tally marks etched on back wall
-    ctx.strokeStyle = "rgba(180, 170, 155, 0.22)";
-    ctx.lineWidth = 1.2;
-    for (let i = 0; i < 4; i++) {
+    // Tally marks etched on back wall (missing in fake room)
+    if (roomType === "real") {
+      ctx.strokeStyle = "rgba(180, 170, 155, 0.22)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(568 + i * 5, 212);
+        ctx.lineTo(568 + i * 5, 228);
+        ctx.stroke();
+      }
       ctx.beginPath();
-      ctx.moveTo(568 + i * 5, 212);
-      ctx.lineTo(568 + i * 5, 228);
+      ctx.moveTo(565, 225);
+      ctx.lineTo(588, 214);
       ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.moveTo(565, 225);
-    ctx.lineTo(588, 214);
-    ctx.stroke();
 
     // Cobwebs in upper corners
     ctx.strokeStyle = "rgba(160, 160, 170, 0.14)";
@@ -271,7 +292,7 @@
       ctx.stroke();
     }
 
-    // Scattered papers on floor
+    // Scattered papers on floor (second sheet missing in fake room)
     ctx.fillStyle = "#6e685d";
     ctx.save();
     ctx.translate(415, 405);
@@ -279,11 +300,13 @@
     ctx.fillRect(-10, -7, 20, 14);
     ctx.restore();
 
-    ctx.save();
-    ctx.translate(495, 435);
-    ctx.rotate(-0.35);
-    ctx.fillRect(-9, -6, 18, 12);
-    ctx.restore();
+    if (roomType === "real") {
+      ctx.save();
+      ctx.translate(495, 435);
+      ctx.rotate(-0.35);
+      ctx.fillRect(-9, -6, 18, 12);
+      ctx.restore();
+    }
   }
 
   function drawLighting(ctx, width, height, elapsed, flickerAlpha) {
@@ -304,10 +327,15 @@
     ctx.arc(bulbX, bulbY + 4, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Flickering light cone
+    // Flickering light cone (sickly cold tint in fake room)
     const coneGrad = ctx.createRadialGradient(bulbX, bulbY + 10, 10, bulbX, 290, 340);
-    coneGrad.addColorStop(0, `rgba(220, 195, 140, ${0.18 * flickerAlpha})`);
-    coneGrad.addColorStop(0.55, `rgba(140, 120, 90, ${0.07 * flickerAlpha})`);
+    if (roomType === "fake") {
+      coneGrad.addColorStop(0, `rgba(175, 205, 165, ${0.16 * flickerAlpha})`);
+      coneGrad.addColorStop(0.55, `rgba(95, 120, 95, ${0.06 * flickerAlpha})`);
+    } else {
+      coneGrad.addColorStop(0, `rgba(220, 195, 140, ${0.18 * flickerAlpha})`);
+      coneGrad.addColorStop(0.55, `rgba(140, 120, 90, ${0.07 * flickerAlpha})`);
+    }
     coneGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
     ctx.fillStyle = coneGrad;
@@ -345,6 +373,16 @@
   }
 
   window.RoomEnvironment = {
+    setRoomType(type) {
+      roomType = type === "fake" ? "fake" : "real";
+    },
+    getRoomType() {
+      return roomType;
+    },
+    toggleRoomType() {
+      roomType = roomType === "real" ? "fake" : "real";
+      return roomType;
+    },
     render(ctx, width, height, elapsed, flickerAlpha) {
       drawWallsAndFloor(ctx, width, height);
       drawDoors(ctx);
