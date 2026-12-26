@@ -1,0 +1,51 @@
+(function () {
+  "use strict";
+
+  const keys = new Set();
+
+  const MOVE_KEYS = new Set([
+    "KeyW",
+    "KeyA",
+    "KeyS",
+    "KeyD",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+  ]);
+
+  window.addEventListener("keydown", (event) => {
+    if (MOVE_KEYS.has(event.code)) {
+      event.preventDefault();
+      keys.add(event.code);
+    }
+  });
+
+  window.addEventListener("keyup", (event) => {
+    keys.delete(event.code);
+  });
+
+  window.addEventListener("blur", () => {
+    keys.clear();
+  });
+
+  window.Input = {
+    getMoveVector() {
+      let dx = 0;
+      let dy = 0;
+
+      if (keys.has("KeyA") || keys.has("ArrowLeft")) dx -= 1;
+      if (keys.has("KeyD") || keys.has("ArrowRight")) dx += 1;
+      if (keys.has("KeyW") || keys.has("ArrowUp")) dy -= 1;
+      if (keys.has("KeyS") || keys.has("ArrowDown")) dy += 1;
+
+      if (dx !== 0 && dy !== 0) {
+        const inv = 1 / Math.SQRT2;
+        dx *= inv;
+        dy *= inv;
+      }
+
+      return { dx, dy };
+    },
+  };
+})();

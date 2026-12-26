@@ -6,12 +6,49 @@
     WALKING: "walking",
   };
 
+  const FOOT_RADIUS_X = 14;
+  const FLOOR_TOP = 362;
+  const FLOOR_BOTTOM = 526;
+
+  // Furniture collision boxes around their floor footprints
+  const OBSTACLES = [
+    { x: 170, y: 345, w: 170, h: 32 }, // Iron-frame bed
+    { x: 620, y: 345, w: 136, h: 32 }, // Wooden desk
+    { x: 582, y: 335, w: 36, h: 30 },  // Crooked chair
+  ];
+
+  function getWallBoundsAtY(y) {
+    const t = Math.max(0, Math.min(1, (y - 355) / (540 - 355)));
+    const minX = 140 * (1 - t) + FOOT_RADIUS_X;
+    const maxX = 820 + 140 * t - FOOT_RADIUS_X;
+    return { minX, maxX };
+  }
+
+  function collidesWithObstacle(x, y) {
+    const left = x - FOOT_RADIUS_X;
+    const right = x + FOOT_RADIUS_X;
+    const top = y - 10;
+    const bottom = y + 4;
+
+    for (const box of OBSTACLES) {
+      if (
+        right > box.x &&
+        left < box.x + box.w &&
+        bottom > box.y &&
+        top < box.y + box.h
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   const player = {
     x: 480,
     y: 415,
     width: 28,
     height: 58,
-    speed: 145,
+    speed: 155,
     state: PLAYER_STATES.IDLE,
     facing: "right",
     animTime: 0,
@@ -24,6 +61,34 @@
     },
 
     update(dt) {
+      const { dx, dy } = window.Input.getMoveVector();
+
+      if (dx !== 0 || dy !== 0) {
+        this.setState(PLAYER_STATES.WALKING);
+        if (dx < 0) this.facing = "left";
+        if (dx > 0) this.facing = "right";
+
+        // Move X and resolve collisions
+        const nextX = this.x + dx * this.speed * dt;
+        const boundsX = getWallBoundsAtY(this.y);
+        const clampedX = Math.max(boundsX.minX, Math.min(boundsX.maxX, nextX));
+        if (!collidesWithObstacle(clampedX, this.y)) {
+          this.x = clampedX;
+        }
+
+        // Move Y and resolve collisions
+        const nextY = this.y + dy * this.speed * dt;
+        const clampedY = Math.max(FLOOR_TOP, Math.min(FLOOR_BOTTOM, nextY));
+        const boundsY = getWallBoundsAtY(clampedY);
+        const safeX = Math.max(boundsY.minX, Math.min(boundsY.maxX, this.x));
+        if (!collidesWithObstacle(safeX, clampedY)) {
+          this.y = clampedY;
+          this.x = safeX;
+        }
+      } else {
+        this.setState(PLAYER_STATES.IDLE);
+      }
+
       this.animTime += dt;
     },
 
