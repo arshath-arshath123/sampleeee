@@ -26,6 +26,8 @@
       state.flickerAlpha = 0.72 + Math.random() * 0.28;
       state.nextFlickerTime = state.elapsed + 0.08 + Math.random() * 0.45;
     }
+
+    window.Player.update(dt);
   }
 
   /**
@@ -45,6 +47,8 @@
       state.elapsed,
       state.flickerAlpha
     );
+
+    window.Player.render(context);
   }
 
   /**
