@@ -30,6 +30,7 @@
     window.Player.update(dt);
     window.Interactions.update(dt, window.Player);
     window.RoomComparison.update();
+    window.RoomSelection.update(dt);
   }
 
   /**
@@ -53,6 +54,7 @@
     window.Player.render(context);
     window.Interactions.render(context, width, height);
     window.RoomComparison.render(context, width, height, state.elapsed);
+    window.RoomSelection.render(context, width, height);
   }
 
   /**

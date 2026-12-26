@@ -4,6 +4,7 @@
   const keys = new Set();
   let interactPressed = false;
   let comparePressed = false;
+  let choicePressed = null;
 
   const MOVE_KEYS = new Set([
     "KeyW",
@@ -29,6 +30,12 @@
     } else if (COMPARE_KEYS.has(event.code) && !event.repeat) {
       event.preventDefault();
       comparePressed = true;
+    } else if (event.code === "Digit1" && !event.repeat) {
+      event.preventDefault();
+      choicePressed = "real";
+    } else if (event.code === "Digit2" && !event.repeat) {
+      event.preventDefault();
+      choicePressed = "fake";
     }
   });
 
@@ -40,9 +47,15 @@
     keys.clear();
     interactPressed = false;
     comparePressed = false;
+    choicePressed = null;
   });
 
   window.Input = {
+    consumeChoice() {
+      const choice = choicePressed;
+      choicePressed = null;
+      return choice;
+    },
     consumeInteract() {
       if (interactPressed) {
         interactPressed = false;
