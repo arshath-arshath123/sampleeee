@@ -2,6 +2,7 @@
   "use strict";
 
   const keys = new Set();
+  let interactPressed = false;
 
   const MOVE_KEYS = new Set([
     "KeyW",
@@ -14,10 +15,15 @@
     "ArrowRight",
   ]);
 
+  const INTERACT_KEYS = new Set(["KeyE", "Space", "Enter"]);
+
   window.addEventListener("keydown", (event) => {
     if (MOVE_KEYS.has(event.code)) {
       event.preventDefault();
       keys.add(event.code);
+    } else if (INTERACT_KEYS.has(event.code) && !event.repeat) {
+      event.preventDefault();
+      interactPressed = true;
     }
   });
 
@@ -27,9 +33,18 @@
 
   window.addEventListener("blur", () => {
     keys.clear();
+    interactPressed = false;
   });
 
   window.Input = {
+    consumeInteract() {
+      if (interactPressed) {
+        interactPressed = false;
+        return true;
+      }
+      return false;
+    },
+
     getMoveVector() {
       let dx = 0;
       let dy = 0;

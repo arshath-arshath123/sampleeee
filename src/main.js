@@ -28,6 +28,7 @@
     }
 
     window.Player.update(dt);
+    window.Interactions.update(dt, window.Player);
   }
 
   /**
@@ -49,6 +50,7 @@
     );
 
     window.Player.render(context);
+    window.Interactions.render(context, width, height);
   }
 
   /**
