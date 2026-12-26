@@ -1,13 +1,17 @@
 (function () {
   "use strict";
 
+  const CYCLE_DURATION = 30;
+
   let feedback = null; // { correct: boolean, text: string }
   let feedbackTimer = 0;
+  let timeRemaining = CYCLE_DURATION;
 
   function startNextCycle() {
     window.ClueSystem.generateCycle(3);
     const nextType = Math.random() < 0.5 ? "real" : "fake";
     window.RoomEnvironment.setRoomType(nextType);
+    timeRemaining = CYCLE_DURATION;
   }
 
   window.RoomSelection = {
@@ -18,6 +22,16 @@
           feedback = null;
           startNextCycle();
         }
+        return;
+      }
+
+      timeRemaining = Math.max(0, timeRemaining - dt);
+      if (timeRemaining <= 0) {
+        feedback = {
+          correct: false,
+          text: "TIME'S UP — Room 13 shifts around you.",
+        };
+        feedbackTimer = 2.0;
         return;
       }
 
@@ -37,6 +51,26 @@
 
     render(ctx, width, height) {
       ctx.save();
+
+      // Top-center countdown timer HUD
+      const secondsLeft = Math.ceil(timeRemaining);
+      const isUrgent = secondsLeft <= 8;
+      const timerW = 130;
+      const timerH = 38;
+      const tx = (width - timerW) / 2;
+      const ty = 14;
+
+      ctx.fillStyle = "rgba(8, 8, 12, 0.82)";
+      ctx.fillRect(tx, ty, timerW, timerH);
+      ctx.strokeStyle = isUrgent ? "#8c2229" : "#4a2024";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(tx, ty, timerW, timerH);
+
+      ctx.fillStyle = isUrgent ? "#e06b72" : "#d6d0c4";
+      ctx.font = 'bold 15px "Courier New", Courier, monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`TIME: ${String(secondsLeft).padStart(2, "0")}s`, width / 2, ty + timerH / 2 + 1);
 
       // Top-right choice HUD
       const boxW = 225;
